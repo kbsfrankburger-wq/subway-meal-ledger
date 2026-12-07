@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1f7a4d">
+<title>회사 식대 · 써브웨이 여의도KBS본관점</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", sans-serif;
+    background: #f2f5f3; color: #14231c; min-height: 100vh; font-size: 18px;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 18px 16px 34px; }
+  .brand { text-align: center; padding: 12px 0 16px; }
+  .brand .store { font-size: 14px; color: #5d7268; letter-spacing: -0.2px; }
+  .brand h1 { font-size: 26px; margin: 6px 0 0; letter-spacing: -0.5px; }
+  .card { background: #fff; border-radius: 20px; padding: 22px 18px 24px; box-shadow: 0 2px 10px rgba(20,35,28,0.07); }
+  label.f { display: block; font-size: 16px; font-weight: 700; color: #3c5348; margin: 20px 0 8px; }
+  label.f.first { margin-top: 0; }
+  input[type="text"], input[type="password"], select {
+    width: 100%; height: 60px; font-size: 21px; font-weight: 600; padding: 0 14px;
+    border: 2px solid #d5ded8; border-radius: 14px; background: #fff; color: #14231c;
+    outline: none; -webkit-appearance: none; appearance: none; font-family: inherit;
+  }
+  select { background-image: linear-gradient(45deg, transparent 50%, #5d7268 50%), linear-gradient(135deg, #5d7268 50%, transparent 50%);
+    background-position: calc(100% - 20px) 26px, calc(100% - 14px) 26px; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat; padding-right: 40px; }
+  input:focus, select:focus { border-color: #1f7a4d; }
+  input::placeholder { color: #a9b7ae; font-weight: 500; font-size: 17px; }
+  #code, #a-pin { font-size: 28px; font-weight: 800; letter-spacing: 10px; text-align: center; padding-right: 0; }
+  #code::placeholder, #a-pin::placeholder { letter-spacing: -0.2px; font-size: 17px; font-weight: 500; }
+  .code-info { margin: 9px 0 0; font-size: 16px; font-weight: 700; line-height: 1.4; color: #7d8f85; text-align: center; min-height: 0; }
+  .code-info.ok { color: #146b42; }
+  .code-info.bad { color: #a12a2a; }
+  .amount-box { position: relative; }
+  .amount-box input { padding-right: 48px; font-size: 25px; text-align: right; font-weight: 700; }
+  .amount-box .won { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 19px; color: #5d7268; font-weight: 700; }
+  button.main {
+    width: 100%; height: 70px; margin-top: 26px; border: 0; border-radius: 16px;
+    background: #1f7a4d; color: #fff; font-size: 23px; font-weight: 800; font-family: inherit; letter-spacing: -0.3px; cursor: pointer;
+  }
+  button.main:active { background: #17603c; }
+  button.main[disabled] { background: #9db3a7; }
+  button.sub {
+    width: 100%; height: 60px; margin-top: 12px; border: 0; border-radius: 14px;
+    background: #e8f1eb; color: #146b42; font-size: 19px; font-weight: 800; font-family: inherit; cursor: pointer;
+  }
+  button.sub:active { background: #d8e7dd; }
+  .hint { margin: 14px 0 0; font-size: 14px; color: #7d8f85; text-align: center; line-height: 1.5; }
+  .err { margin: 14px 0 0; padding: 13px 15px; border-radius: 12px; background: #fdecec; color: #a12a2a; font-size: 16px; font-weight: 700; line-height: 1.45; }
+  .msg { margin: 12px 0 0; padding: 13px 15px; border-radius: 12px; font-size: 16px; font-weight: 700; line-height: 1.45; }
+  .msg.ok { background: #e7f6ee; color: #146b42; }
+  .msg.bad { background: #fdecec; color: #a12a2a; }
+
+  /* 완료 화면 */
+  #done { text-align: center; }
+  .check { width: 100px; height: 100px; margin: 4px auto 0; border-radius: 50%; background: #17a05f;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(23,160,95,0.32); }
+  .check svg { width: 60px; height: 60px; }
+  #done h2 { font-size: 29px; margin: 16px 0 4px; color: #146b42; letter-spacing: -0.6px; }
+  #done .sub { font-size: 15px; color: #6d8076; margin: 0 0 16px; }
+  .rows { text-align: left; border-top: 2px solid #eef2ef; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px 2px; border-bottom: 1px solid #eef2ef; }
+  .row .k { font-size: 16px; color: #6d8076; font-weight: 600; flex: 0 0 auto; }
+  .row .v { font-size: 19px; font-weight: 700; text-align: right; word-break: break-all; }
+  .row.big .v { font-size: 29px; }
+  .row.big .v small { font-size: 17px; font-weight: 700; }
+  .row.rest .v { font-size: 25px; color: #1f7a4d; }
+  .row.rest.low .v { color: #c1571b; }
+  .row.rest.empty .v { color: #b02a2a; }
+  .note { margin: 16px 0 0; padding: 13px 15px; border-radius: 12px; font-size: 16px; font-weight: 700; line-height: 1.45; text-align: left; }
+  .note.low { background: #fff3e6; color: #a8520f; }
+  .note.empty { background: #fdecec; color: #a12a2a; }
+  .note.dup { background: #eef4ff; color: #2a4f92; }
+  button.ghost { width: 100%; height: 62px; margin-top: 20px; border: 2px solid #1f7a4d; border-radius: 16px;
+    background: #fff; color: #1f7a4d; font-size: 19px; font-weight: 800; font-family: inherit; cursor: pointer; }
+
+  /* 하단 */
+  .foot { text-align: center; padding: 26px 0 0; }
+  .foot button { background: none; border: 0; color: #8a9b91; font-size: 14px; font-weight: 700; font-family: inherit; padding: 12px 16px; cursor: pointer; text-decoration: underline; }
+  .foot .ver { display: block; color: #b3c0b7; font-size: 11px; margin-top: 2px; letter-spacing: 0.3px; }
+
+  /* 직원 관리 */
+  #admin h2 { font-size: 21px; margin: 0; letter-spacing: -0.4px; }
+  .adm-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .adm-head .x { background: #eef2ef; border: 0; border-radius: 10px; color: #43594e; font-size: 15px; font-weight: 700; font-family: inherit; padding: 9px 14px; cursor: pointer; }
+  .tabs { display: flex; gap: 6px; background: #eef2ef; border-radius: 14px; padding: 5px; margin-bottom: 18px; }
+  .tabs button { flex: 1; border: 0; background: none; font-family: inherit; font-size: 15px; font-weight: 800; color: #6d8076; padding: 11px 0; border-radius: 10px; cursor: pointer; }
+  .tabs button.on { background: #fff; color: #146b42; box-shadow: 0 1px 4px rgba(20,35,28,0.10); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .chips button { border: 2px solid #d5ded8; background: #fff; border-radius: 999px; padding: 9px 15px; font-family: inherit; font-size: 15px; font-weight: 700; color: #3c5348; cursor: pointer; }
+  .chips button.on { border-color: #1f7a4d; color: #146b42; background: #eef7f1; }
+  table.list { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.list th { text-align: left; font-size: 12px; color: #7d8f85; font-weight: 700; padding: 8px 4px; border-bottom: 1px solid #e6ece8; }
+  table.list td { padding: 11px 4px; border-bottom: 1px solid #eef2ef; vertical-align: middle; }
+  table.list td.num { text-align: right; font-weight: 700; }
+  table.list tr.low td.rest { color: #c1571b; }
+  table.list tr.empty td.rest { color: #b02a2a; }
+  table.list .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: #e7f6ee; color: #146b42; }
+  table.list .tag.low { background: #fff3e6; color: #a8520f; }
+  table.list .tag.empty { background: #fdecec; color: #a12a2a; }
+  .empty-row { text-align: center; color: #8a9b91; padding: 26px 0; font-size: 15px; }
+  .adm-note { font-size: 13px; color: #8a9b91; margin: 10px 0 0; line-height: 1.5; }
+
+  /* 저장 중 */
+  #busy { position: fixed; inset: 0; background: rgba(20,35,28,0.55); z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; }
+  #busy .spin { width: 56px; height: 56px; border: 6px solid rgba(255,255,255,0.35); border-top-color: #fff; border-radius: 50%; animation: sp 0.9s linear infinite; }
+  #busy p { font-size: 19px; font-weight: 700; margin: 16px 0 0; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="store">써브웨이 여의도KBS본관점</div>
+    <h1>회사 식대</h1>
+  </div>
+
+  <!-- 손님용 -->
+  <section id="input" class="card">
+    <label class="f first" for="code">회사 코드</label>
+    <input id="code" type="text" inputmode="numeric" autocomplete="off" placeholder="회사에서 받은 4자리 코드" maxlength="4">
+    <p id="code-info" class="code-info" hidden></p>
+
+    <label class="f" for="name">이름</label>
+    <input id="name" type="text" autocomplete="off" placeholder="이름을 입력하세요" maxlength="20">
+
+    <label class="f" for="amount">금액</label>
+    <div class="amount-box">
+      <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      <span class="won">원</span>
+    </div>
+
+    <button id="go" class="main" type="button">결제 확인</button>
+    <p id="err" class="err" hidden></p>
+    <p class="hint">회사에서 받은 4자리 코드를 입력하면 회사 이름이 표시됩니다.<br>결제 확인을 누르면 장부에 바로 기록되고, 완료 화면이 나오면 카운터에 보여 주세요.</p>
+  </section>
+
+  <!-- 완료 -->
+  <section id="done" class="card" hidden>
+    <div class="check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 12.8l4.7 4.7L19.5 7.2"></path>
+      </svg>
+    </div>
+    <h2>결제 등록 완료</h2>
+    <p class="sub">장부에 저장되었습니다</p>
+    <div class="rows">
+      <div class="row"><span class="k">회사</span><span class="v" id="r-company"></span></div>
+      <div class="row"><span class="k">이름</span><span class="v" id="r-name"></span></div>
+      <div class="row big"><span class="k">금액</span><span class="v" id="r-amount"></span></div>
+      <div class="row"><span class="k">처리 시각</span><span class="v" id="r-time"></span></div>
+      <div class="row rest" id="r-rest-row"><span class="k">남은 잔액</span><span class="v" id="r-rest"></span></div>
+    </div>
+    <p id="r-note" class="note" hidden></p>
+    <button id="again" class="ghost" type="button">처음으로</button>
+  </section>
+
+  <!-- 직원 PIN -->
+  <section id="admin-login" class="card" hidden>
+    <h2 style="font-size:21px;margin:0 0 4px;">직원 관리</h2>
+    <p class="hint" style="text-align:left;margin:0 0 4px;">충전·업체 등록·잔액 현황은 직원용입니다.</p>
+    <label class="f" for="a-pin">관리자 번호</label>
+    <input id="a-pin" type="password" inputmode="numeric" autocomplete="off" placeholder="4자리" maxlength="4">
+    <button id="a-go" class="main" type="button">확인</button>
+    <p id="a-err" class="err" hidden></p>
+    <button id="a-cancel" class="ghost" type="button">돌아가기</button>
+  </section>
+
+  <!-- 직원 관리 -->
+  <section id="admin" class="card" hidden>
+    <div class="adm-head">
+      <h2>직원 관리</h2>
+      <button class="x" id="a-close" type="button">닫기</button>
+    </div>
+    <div class="tabs">
+      <button data-tab="charge" class="on" type="button">충전</button>
+      <button data-tab="company" type="button">업체 등록</button>
+      <button data-tab="list" type="button">잔액 현황</button>
+    </div>
+
+    <!-- 충전 -->
+    <div id="tab-charge">
+      <label class="f first" for="c-company">회사</label>
+      <select id="c-company"></select>
+      <label class="f" for="c-amount">충전 금액</label>
+      <div class="amount-box">
+        <input id="c-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        <span class="won">원</span>
+      </div>
+      <label class="f" for="c-memo">메모</label>
+      <input id="c-memo" type="text" autocomplete="off" placeholder="계좌이체 / 카드" maxlength="40">
+      <div class="chips" id="c-chips">
+        <button type="button" data-memo="계좌이체">계좌이체</button>
+        <button type="button" data-memo="카드">카드</button>
+        <button type="button" data-memo="현금">현금</button>
+      </div>
+      <button id="c-go" class="main" type="button">충전 등록</button>
+      <p id="c-msg" class="msg" hidden></p>
+      <p class="adm-note">등록하면 <b>충전이력</b>에 한 줄이 추가되고, 업체 총충전액·남은잔액이 자동으로 다시 계산됩니다.</p>
+    </div>
+
+    <!-- 신규 업체 -->
+    <div id="tab-company" hidden>
+      <label class="f first" for="n-company">회사명</label>
+      <input id="n-company" type="text" autocomplete="off" placeholder="예) ○○상사" maxlength="30">
+      <label class="f" for="n-code">4자리 코드</label>
+      <input id="n-code" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자 4자리" maxlength="4">
+      <label class="f" for="n-initial">초기 충전액 (선택)</label>
+      <div class="amount-box">
+        <input id="n-initial" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        <span class="won">원</span>
+      </div>
+      <label class="f" for="n-threshold">알림 기준액</label>
+      <div class="amount-box">
+        <input id="n-threshold" type="text" inputmode="numeric" autocomplete="off" placeholder="50,000">
+        <span class="won">원</span>
+      </div>
+      <button id="n-go" class="main" type="button">업체 등록</button>
+      <p id="n-msg" class="msg" hidden></p>
+      <p class="adm-note">코드는 다른 회사와 겹칠 수 없고, 정한 뒤에도 회사에서 같은 번호를 계속 씁니다.</p>
+    </div>
+
+    <!-- 현황 -->
+    <div id="tab-list" hidden>
+      <table class="list">
+        <thead>
+          <tr><th>회사</th><th style="text-align:right;">총충전</th><th style="text-align:right;">사용</th><th style="text-align:right;">잔액</th><th>상태</th></tr>
+        </thead>
+        <tbody id="l-body"></tbody>
+      </table>
+      <div id="l-empty" class="empty-row" hidden>등록된 회사가 없습니다.</div>
+      <button id="l-refresh" class="sub" type="button">새로 고침</button>
+      <p id="l-time" class="adm-note"></p>
+    </div>
+  </section>
+
+  <div class="foot">
+    <button id="staff" type="button">직원 관리</button>
+    <span class="ver">v2 · GitHub Pages</span>
+  </div>
+</div>
+
+<div id="busy" hidden>
+  <div class="spin"></div>
+  <p id="busy-text">장부에 저장하는 중…</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = 'https://script.google.com/macros/s/AKfycbxLAgc_3IMPeQmsBq0fI7bwLONS2ITL4LUgIPWBE71goflXq3vKD9TgjqjodeAcUXqh9g/exec';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var codeEl = $('code'), codeInfoEl = $('code-info'), nameEl = $('name'), amountEl = $('amount');
+  var goBtn = $('go'), errEl = $('err'), busy = $('busy'), busyText = $('busy-text');
+  var submitting = false, lookupSeq = 0, checkedCode = '';
+  var adminPin = '', companies = [];
+
+  function onlyDigits(v) { return String(v == null ? '' : v).replace(/[^0-9]/g, ''); }
+  function comma(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+  function won(n) { return comma(n) + ' 원'; }
+
+  /* ── 서버 호출: text/plain POST (CORS 사전요청 없음) ── */
+  function api(payload) {
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+    return fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      redirect: 'follow',
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r.text();
+    }).then(function (text) {
+      try { return JSON.parse(text); }
+      catch (e) { throw new Error('서버 응답을 읽지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw new Error('서버에 연결하지 못했습니다. 인터넷 상태를 확인해 주세요.');
+    });
+  }
+
+  function showBusy(text) { busyText.textContent = text || '장부에 저장하는 중…'; busy.hidden = false; }
+  function hideBusy() { busy.hidden = true; }
+  function setMsg(el, kind, text) {
+    if (!kind) { el.hidden = true; el.textContent = ''; el.className = 'msg'; return; }
+    el.className = 'msg ' + kind; el.textContent = text; el.hidden = false;
+  }
+
+  /* ── 손님: 코드 확인 ── */
+  function setCodeInfo(kind, company) {
+    if (!kind) { codeInfoEl.hidden = true; codeInfoEl.textContent = ''; codeInfoEl.className = 'code-info'; return; }
+    codeInfoEl.hidden = false;
+    if (kind === 'checking') { codeInfoEl.className = 'code-info'; codeInfoEl.textContent = '코드 확인 중…'; }
+    else if (kind === 'ok') { codeInfoEl.className = 'code-info ok'; codeInfoEl.textContent = '✓ ' + company; }
+    else if (kind === 'bad') { codeInfoEl.className = 'code-info bad'; codeInfoEl.textContent = '등록되지 않은 코드입니다'; }
+    else { codeInfoEl.className = 'code-info bad'; codeInfoEl.textContent = '코드를 확인하지 못했습니다. 잠시 후 다시 시도해 주세요.'; }
+  }
+
+  function checkCode() {
+    var code = codeEl.value;
+    errEl.hidden = true;
+    if (code.length !== 4) { checkedCode = ''; setCodeInfo(null); return; }
+    if (code === checkedCode) return;
+    checkedCode = code;
+    var seq = ++lookupSeq;
+    setCodeInfo('checking');
+    api({ action: 'lookup', code: code }).then(function (res) {
+      if (seq !== lookupSeq || codeEl.value !== code) return;
+      if (res && res.ok) setCodeInfo('ok', res.company);
+      else if (res && res.ok === false) setCodeInfo('bad');
+      else setCodeInfo('error');
+    }).catch(function () {
+      if (seq !== lookupSeq) return;
+      checkedCode = '';
+      setCodeInfo('error');
+    });
+  }
+
+  codeEl.addEventListener('input', function () {
+    codeEl.value = onlyDigits(codeEl.value).slice(0, 4);
+    checkCode();
+  });
+  amountEl.addEventListener('input', function () {
+    var d = onlyDigits(amountEl.value).slice(0, 7);
+    amountEl.value = d ? comma(Number(d)) : '';
+  });
+  codeEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); checkCode(); nameEl.focus(); } });
+  nameEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); amountEl.focus(); } });
+  amountEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); submitPay(); } });
+
+  function showErr(msg) { errEl.textContent = msg; errEl.hidden = false; }
+
+  function submitPay() {
+    if (submitting) return;
+    errEl.hidden = true;
+    var code = onlyDigits(codeEl.value);
+    var name = nameEl.value.trim();
+    var amount = Number(onlyDigits(amountEl.value));
+    if (code.length !== 4) { showErr('회사 코드 4자리를 입력해 주세요.'); codeEl.focus(); return; }
+    if (!name) { showErr('이름을 입력해 주세요.'); nameEl.focus(); return; }
+    if (!amount || amount <= 0) { showErr('금액을 숫자로 입력해 주세요.'); amountEl.focus(); return; }
+
+    submitting = true; goBtn.disabled = true; goBtn.textContent = '저장 중…';
+    showBusy('장부에 저장하는 중…');
+    api({ action: 'pay', code: code, name: name, amount: amount }).then(function (res) {
+      hideBusy(); submitting = false; goBtn.disabled = false; goBtn.textContent = '결제 확인';
+      if (!res || res.ok !== true) {
+        showErr((res && res.message) ? res.message : '저장 결과를 확인하지 못했습니다. 카운터에 알려 주세요.');
+        return;
+      }
+      showDone(res);
+    }).catch(function (e) {
+      hideBusy(); submitting = false; goBtn.disabled = false; goBtn.textContent = '결제 확인';
+      showErr(e.message || '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    });
+  }
+
+  function showDone(res) {
+    $('r-company').textContent = res.company;
+    $('r-name').textContent = res.name;
+    $('r-amount').innerHTML = comma(res.amount) + ' <small>원</small>';
+    $('r-time').textContent = res.timeText + ' (KST)';
+    $('r-rest').textContent = won(res.remaining);
+    var restRow = $('r-rest-row');
+    restRow.className = 'row rest ' + (res.status === 'empty' ? 'empty' : (res.status === 'low' ? 'low' : ''));
+
+    var note = $('r-note');
+    note.className = 'note'; note.hidden = true;
+    if (res.duplicate) { note.textContent = '방금 같은 내용이 이미 등록되어 있습니다.'; note.className = 'note dup'; note.hidden = false; }
+    else if (res.status === 'empty') { note.textContent = '잔액이 소진되었습니다. 다음 이용 전에 카운터에서 충전해 주세요.'; note.className = 'note empty'; note.hidden = false; }
+    else if (res.status === 'low') { note.textContent = '잔액이 얼마 남지 않았습니다. 카운터에서 충전해 주세요.'; note.className = 'note low'; note.hidden = false; }
+
+    $('input').hidden = true; $('done').hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  goBtn.addEventListener('click', submitPay);
+  $('again').addEventListener('click', function () {
+    codeEl.value = ''; checkedCode = ''; setCodeInfo(null);
+    nameEl.value = ''; amountEl.value = ''; errEl.hidden = true;
+    $('done').hidden = true; $('input').hidden = false;
+    window.scrollTo(0, 0); codeEl.focus();
+  });
+
+  /* ── 직원 관리 ── */
+  $('staff').addEventListener('click', function () {
+    $('input').hidden = true; $('done').hidden = true; $('admin').hidden = true;
+    $('admin-login').hidden = false;
+    $('a-pin').value = ''; $('a-err').hidden = true;
+    window.scrollTo(0, 0);
+    $('a-pin').focus();
+  });
+
+  $('a-cancel').addEventListener('click', function () {
+    $('admin-login').hidden = true; $('input').hidden = false;
+    window.scrollTo(0, 0);
+  });
+
+  $('a-pin').addEventListener('input', function () { $('a-pin').value = onlyDigits($('a-pin').value).slice(0, 4); });
+  $('a-pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); verifyPin(); } });
+  $('a-go').addEventListener('click', verifyPin);
+
+  function verifyPin() {
+    var pin = onlyDigits($('a-pin').value);
+    $('a-err').hidden = true;
+    if (pin.length !== 4) { $('a-err').textContent = '관리자 번호 4자리를 입력해 주세요.'; $('a-err').hidden = false; return; }
+    $('a-go').disabled = true;
+    showBusy('확인하는 중…');
+    api({ action: 'admin_verify', pin: pin }).then(function (res) {
+      hideBusy(); $('a-go').disabled = false;
+      if (!res || res.ok !== true) {
+        $('a-err').textContent = (res && res.message) ? res.message : '확인하지 못했습니다.';
+        $('a-err').hidden = false;
+        return;
+      }
+      adminPin = pin;
+      companies = res.companies || [];
+      $('admin-login').hidden = true;
+      $('admin').hidden = false;
+      setTab('charge');
+      fillCompanySelect();
+      renderList(res.timeText);
+      window.scrollTo(0, 0);
+    }).catch(function (e) {
+      hideBusy(); $('a-go').disabled = false;
+      $('a-err').textContent = e.message || '확인하지 못했습니다.';
+      $('a-err').hidden = false;
+    });
+  }
+
+  $('a-close').addEventListener('click', function () {
+    adminPin = '';
+    $('admin').hidden = true; $('input').hidden = false;
+    codeEl.value = ''; nameEl.value = ''; amountEl.value = ''; checkedCode = ''; setCodeInfo(null);
+    window.scrollTo(0, 0);
+  });
+
+  var tabButtons = document.querySelectorAll('.tabs button');
+  for (var i = 0; i < tabButtons.length; i++) {
+    tabButtons[i].addEventListener('click', function () { setTab(this.getAttribute('data-tab')); });
+  }
+  function setTab(name) {
+    for (var j = 0; j < tabButtons.length; j++) tabButtons[j].className = (tabButtons[j].getAttribute('data-tab') === name) ? 'on' : '';
+    $('tab-charge').hidden = name !== 'charge';
+    $('tab-company').hidden = name !== 'company';
+    $('tab-list').hidden = name !== 'list';
+  }
+
+  function fillCompanySelect() {
+    var sel = $('c-company');
+    sel.innerHTML = '';
+    if (!companies.length) {
+      var o = document.createElement('option');
+      o.value = ''; o.textContent = '등록된 회사가 없습니다';
+      sel.appendChild(o);
+      return;
+    }
+    for (var k = 0; k < companies.length; k++) {
+      var op = document.createElement('option');
+      op.value = companies[k].code;
+      op.textContent = companies[k].company + ' (' + companies[k].code + ')';
+      sel.appendChild(op);
+    }
+  }
+
+  function renderList(timeText) {
+    var body = $('l-body');
+    body.innerHTML = '';
+    if (!companies.length) { $('l-empty').hidden = false; }
+    else { $('l-empty').hidden = true; }
+    for (var k = 0; k < companies.length; k++) {
+      var c = companies[k];
+      var tr = document.createElement('tr');
+      if (c.status === 'low') tr.className = 'low';
+      if (c.status === 'empty') tr.className = 'empty';
+      tr.innerHTML =
+        '<td>' + esc(c.company) + '<br><span style="color:#8a9b91;font-size:12px;">' + esc(c.code) + '</span></td>' +
+        '<td class="num">' + comma(c.total) + '</td>' +
+        '<td class="num">' + comma(c.used) + '</td>' +
+        '<td class="num rest">' + comma(c.remaining) + '</td>' +
+        '<td><span class="tag ' + (c.status === 'ok' ? '' : c.status) + '">' + esc(c.statusText) + '</span></td>';
+      body.appendChild(tr);
+    }
+    $('l-time').textContent = timeText ? ('기준 시각 ' + timeText + ' (KST) · 새로 고침을 눌러 갱신') : '';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+    });
+  }
+
+  var chips = document.querySelectorAll('#c-chips button');
+  for (var c = 0; c < chips.length; c++) {
+    chips[c].addEventListener('click', function () {
+      for (var m = 0; m < chips.length; m++) chips[m].className = '';
+      this.className = 'on';
+      $('c-memo').value = this.getAttribute('data-memo');
+    });
+  }
+  $('c-memo').addEventListener('input', function () {
+    for (var m = 0; m < chips.length; m++) chips[m].className = (chips[m].getAttribute('data-memo') === $('c-memo').value) ? 'on' : '';
+  });
+  $('c-amount').addEventListener('input', function () {
+    var d = onlyDigits($('c-amount').value).slice(0, 9);
+    $('c-amount').value = d ? comma(Number(d)) : '';
+  });
+  $('n-initial').addEventListener('input', function () {
+    var d = onlyDigits($('n-initial').value).slice(0, 9);
+    $('n-initial').value = d ? comma(Number(d)) : '';
+  });
+  $('n-threshold').addEventListener('input', function () {
+    var d = onlyDigits($('n-threshold').value).slice(0, 9);
+    $('n-threshold').value = d ? comma(Number(d)) : '';
+  });
+  $('n-code').addEventListener('input', function () { $('n-code').value = onlyDigits($('n-code').value).slice(0, 4); });
+
+  $('c-go').addEventListener('click', function () {
+    var code = $('c-company').value;
+    var amount = Number(onlyDigits($('c-amount').value));
+    var memo = $('c-memo').value.trim();
+    setMsg($('c-msg'), null);
+    if (!code) { setMsg($('c-msg'), 'bad', '충전할 회사를 선택해 주세요.'); return; }
+    if (!amount || amount <= 0) { setMsg($('c-msg'), 'bad', '충전 금액을 입력해 주세요.'); return; }
+    $('c-go').disabled = true;
+    showBusy('충전을 등록하는 중…');
+    api({ action: 'admin_charge', pin: adminPin, code: code, amount: amount, memo: memo }).then(function (res) {
+      hideBusy(); $('c-go').disabled = false;
+      if (!res || res.ok !== true) { setMsg($('c-msg'), 'bad', (res && res.message) || '충전하지 못했습니다.'); return; }
+      setMsg($('c-msg'), 'ok', res.company + ' ' + won(res.amount) + ' 충전 완료 · 남은 잔액 ' + won(res.remaining));
+      $('c-amount').value = ''; $('c-memo').value = '';
+      for (var m = 0; m < chips.length; m++) chips[m].className = '';
+      reloadList();
+    }).catch(function (e) {
+      hideBusy(); $('c-go').disabled = false;
+      setMsg($('c-msg'), 'bad', e.message || '충전하지 못했습니다.');
+    });
+  });
+
+  $('n-go').addEventListener('click', function () {
+    var company = $('n-company').value.trim();
+    var code = onlyDigits($('n-code').value);
+    var initial = Number(onlyDigits($('n-initial').value));
+    var threshold = $('n-threshold').value ? Number(onlyDigits($('n-threshold').value)) : 50000;
+    setMsg($('n-msg'), null);
+    if (!company) { setMsg($('n-msg'), 'bad', '회사명을 입력해 주세요.'); return; }
+    if (code.length !== 4) { setMsg($('n-msg'), 'bad', '4자리 코드를 입력해 주세요.'); return; }
+    $('n-go').disabled = true;
+    showBusy('업체를 등록하는 중…');
+    api({ action: 'admin_add_company', pin: adminPin, company: company, code: code, initialAmount: initial, threshold: threshold }).then(function (res) {
+      hideBusy(); $('n-go').disabled = false;
+      if (!res || res.ok !== true) { setMsg($('n-msg'), 'bad', (res && res.message) || '등록하지 못했습니다.'); return; }
+      setMsg($('n-msg'), 'ok', company + ' 등록 완료 · 코드 ' + code + (res.charged ? ' · 초기 충전 ' + won(res.initialAmount) : ''));
+      $('n-company').value = ''; $('n-code').value = ''; $('n-initial').value = '';
+      $('n-threshold').value = comma(50000);
+      reloadList();
+    }).catch(function (e) {
+      hideBusy(); $('n-go').disabled = false;
+      setMsg($('n-msg'), 'bad', e.message || '등록하지 못했습니다.');
+    });
+  });
+
+  function reloadList() {
+    return api({ action: 'admin_verify', pin: adminPin }).then(function (res) {
+      if (res && res.ok) {
+        companies = res.companies || [];
+        fillCompanySelect();
+        renderList(res.timeText);
+      }
+    }).catch(function () {});
+  }
+  $('l-refresh').addEventListener('click', function () {
+    $('l-refresh').disabled = true;
+    reloadList().then(function () { $('l-refresh').disabled = false; });
+  });
+
+  $('n-threshold').value = comma(50000);
+})();
+</script>
+</body>
+</html>
