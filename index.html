@@ -100,6 +100,21 @@
   table.list .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 7px; border-radius: 6px; background: #e7f6ee; color: #146b42; }
   table.list .tag.low { background: #fff3e6; color: #a8520f; }
   table.list .tag.empty { background: #fdecec; color: #a12a2a; }
+  /* 잔액 현황 — 회사를 누르면 사용 내역 */
+  table.list tbody tr.rowbtn { cursor: pointer; }
+  table.list tbody tr.rowbtn:hover td, table.list tbody tr.rowbtn.open td { background: #f4f9f6; }
+  table.list tbody tr.rowbtn td:first-child { position: relative; padding-left: 16px; }
+  table.list tbody tr.rowbtn .caret { position: absolute; left: 2px; top: 13px; color: #1f7a4d; font-size: 13px; font-weight: 900; }
+  table.list tbody tr.rowbtn .code { color: #8a9b91; font-size: 12px; font-weight: 600; }
+  table.list tr.detail > td { background: #f7faf8; padding: 0 6px 12px 16px; border-bottom: 1px solid #e0e9e3; }
+  .hist-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #5d7268; font-weight: 800; padding: 9px 0 6px; }
+  .hist { list-style: none; margin: 0; padding: 0; }
+  .hist li { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 7px 0; border-top: 1px dashed #dde7e1; font-size: 14px; }
+  .hist .who { font-weight: 700; }
+  .hist .when { display: block; color: #7d8f85; font-size: 11.5px; font-weight: 600; margin-top: 2px; }
+  .hist .amt { font-weight: 800; white-space: nowrap; }
+  .hist .memo { display: block; color: #95a69c; font-size: 11px; font-weight: 600; text-align: right; margin-top: 2px; max-width: 190px; }
+  .hist-none { font-size: 13.5px; color: #8a9b91; padding: 10px 0 2px; }
   .empty-row { text-align: center; color: #8a9b91; padding: 26px 0; font-size: 15px; }
   .adm-note { font-size: 13px; color: #8a9b91; margin: 10px 0 0; line-height: 1.5; }
 
@@ -206,8 +221,8 @@
     <div id="tab-company" hidden>
       <label class="f first" for="n-company">회사명</label>
       <input id="n-company" type="text" autocomplete="off" placeholder="예) ○○상사" maxlength="30">
-      <label class="f" for="n-code">4자리 코드</label>
-      <input id="n-code" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자 4자리" maxlength="4">
+      <label class="f" for="n-code">4자리 코드 (선택)</label>
+      <input id="n-code" type="text" inputmode="numeric" autocomplete="off" placeholder="비워 두면 자동 배정" maxlength="4">
       <label class="f" for="n-initial">초기 충전액 (선택)</label>
       <div class="amount-box">
         <input id="n-initial" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
@@ -220,7 +235,7 @@
       </div>
       <button id="n-go" class="main" type="button">업체 등록</button>
       <p id="n-msg" class="msg" hidden></p>
-      <p class="adm-note">코드는 다른 회사와 겹칠 수 없고, 정한 뒤에도 회사에서 같은 번호를 계속 씁니다.</p>
+      <p class="adm-note">코드를 비워 두면 서버가 다른 회사와 겹치지 않는 4자리를 골라 줍니다(0000·1234처럼 맞히기 쉬운 번호는 피합니다). 직접 정하려면 4자리를 입력하세요. 한 번 정한 코드는 회사에서 계속 씁니다.</p>
     </div>
 
     <!-- 현황 -->
@@ -232,6 +247,7 @@
         <tbody id="l-body"></tbody>
       </table>
       <div id="l-empty" class="empty-row" hidden>등록된 회사가 없습니다.</div>
+      <p class="adm-note">회사 줄을 누르면 그 회사의 사용 내역이 아래에 열립니다. 다시 누르면 접힙니다.</p>
       <button id="l-refresh" class="sub" type="button">새로 고침</button>
       <p id="l-time" class="adm-note"></p>
     </div>
@@ -239,7 +255,7 @@
 
   <div class="foot">
     <button id="staff" type="button">직원 관리</button>
-    <span class="ver">v2 · GitHub Pages</span>
+    <span class="ver">v3 · GitHub Pages</span>
   </div>
 </div>
 
@@ -474,15 +490,17 @@
   function renderList(timeText) {
     var body = $('l-body');
     body.innerHTML = '';
+    openCompany = '';
     if (!companies.length) { $('l-empty').hidden = false; }
     else { $('l-empty').hidden = true; }
     for (var k = 0; k < companies.length; k++) {
       var c = companies[k];
       var tr = document.createElement('tr');
-      if (c.status === 'low') tr.className = 'low';
-      if (c.status === 'empty') tr.className = 'empty';
+      tr.className = 'rowbtn' + (c.status === 'low' ? ' low' : (c.status === 'empty' ? ' empty' : ''));
+      tr.setAttribute('data-company', c.company);
+      tr.setAttribute('tabindex', '0');
       tr.innerHTML =
-        '<td>' + esc(c.company) + '<br><span style="color:#8a9b91;font-size:12px;">' + esc(c.code) + '</span></td>' +
+        '<td><span class="caret">▸</span>' + esc(c.company) + '<br><span class="code">' + esc(c.code) + '</span></td>' +
         '<td class="num">' + comma(c.total) + '</td>' +
         '<td class="num">' + comma(c.used) + '</td>' +
         '<td class="num rest">' + comma(c.remaining) + '</td>' +
@@ -491,6 +509,96 @@
     }
     $('l-time').textContent = timeText ? ('기준 시각 ' + timeText + ' (KST) · 새로 고침을 눌러 갱신') : '';
   }
+
+  /* ── 잔액 현황: 회사 줄을 누르면 사용 내역(아코디언) ── */
+  var openCompany = '';
+
+  function detailRowOf(tr) {
+    var n = tr.nextSibling;
+    return (n && n.nodeType === 1 && n.className === 'detail') ? n : null;
+  }
+
+  function closeDetail(tr) {
+    var d = detailRowOf(tr);
+    if (d) d.parentNode.removeChild(d);
+    tr.className = tr.className.replace(/\s*open/g, '');
+    var caret = tr.querySelector('.caret');
+    if (caret) caret.textContent = '▸';
+  }
+
+  function toggleHistory(tr) {
+    if (detailRowOf(tr)) { closeDetail(tr); openCompany = ''; return; }
+    var opened = $('l-body').querySelectorAll('tr.rowbtn.open');
+    for (var i = 0; i < opened.length; i++) closeDetail(opened[i]);
+
+    var company = tr.getAttribute('data-company');
+    openCompany = company;
+    tr.className += ' open';
+    var caret = tr.querySelector('.caret');
+    if (caret) caret.textContent = '▾';
+
+    var dtr = document.createElement('tr');
+    dtr.className = 'detail';
+    var td = document.createElement('td');
+    td.setAttribute('colspan', '5');
+    td.innerHTML = '<div class="hist-head"><span>사용 내역 불러오는 중…</span></div>';
+    dtr.appendChild(td);
+    tr.parentNode.insertBefore(dtr, tr.nextSibling);
+    loadHistory(company, td);
+  }
+
+  function loadHistory(company, td) {
+    api({ action: 'admin_history', pin: adminPin, company: company }).then(function (res) {
+      if (openCompany !== company || !td.parentNode) return;
+      if (!res || res.ok !== true) {
+        td.innerHTML = '<div class="hist-none">' + esc((res && res.message) || '사용 내역을 불러오지 못했습니다.') + '</div>';
+        return;
+      }
+      renderHistory(td, res);
+    }).catch(function (e) {
+      td.innerHTML = '<div class="hist-none">' + esc(e.message || '사용 내역을 불러오지 못했습니다.') + '</div>';
+    });
+  }
+
+  function renderHistory(td, res) {
+    var entries = res.entries || [];
+    var html = '<div class="hist-head"><span>사용 내역 ' + comma(res.count) + '건</span><span>합계 ' + won(res.total) + '</span></div>';
+    if (!entries.length) {
+      html += '<div class="hist-none">사용 내역이 없습니다.</div>';
+    } else {
+      html += '<ul class="hist">';
+      for (var i = 0; i < entries.length; i++) {
+        var e = entries[i];
+        html += '<li><span><span class="who">' + esc(e.name || '(이름 없음)') + '</span>' +
+          '<span class="when">' + esc(e.time) + '</span></span>' +
+          '<span style="text-align:right;"><span class="amt">' + comma(e.amount) + ' 원</span>' +
+          (e.memo ? '<span class="memo">' + esc(e.memo) + '</span>' : '') + '</span></li>';
+      }
+      html += '</ul>';
+      if (res.truncated) html += '<div class="hist-none">최신 ' + comma(entries.length) + '건만 표시합니다. 전체 ' + comma(res.count) + '건</div>';
+    }
+    html += '<div class="hist-none" style="padding-top:8px;">' + (res.timeText ? '기준 시각 ' + esc(res.timeText) + ' (KST)' : '') + '</div>';
+    td.innerHTML = html;
+  }
+
+  (function () {
+    var bodyEl = $('l-body');
+    bodyEl.addEventListener('click', function (ev) {
+      var el = ev.target;
+      while (el && el !== bodyEl) {
+        if (el.nodeType === 1 && el.tagName === 'TR' && el.className.indexOf('rowbtn') >= 0) { toggleHistory(el); return; }
+        el = el.parentNode;
+      }
+    });
+    bodyEl.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      var el = ev.target;
+      if (el && el.nodeType === 1 && el.tagName === 'TR' && el.className.indexOf('rowbtn') >= 0) {
+        ev.preventDefault();
+        toggleHistory(el);
+      }
+    });
+  })();
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
@@ -552,13 +660,15 @@
     var threshold = $('n-threshold').value ? Number(onlyDigits($('n-threshold').value)) : 50000;
     setMsg($('n-msg'), null);
     if (!company) { setMsg($('n-msg'), 'bad', '회사명을 입력해 주세요.'); return; }
-    if (code.length !== 4) { setMsg($('n-msg'), 'bad', '4자리 코드를 입력해 주세요.'); return; }
+    if (code && code.length !== 4) { setMsg($('n-msg'), 'bad', '코드를 직접 넣으려면 숫자 4자리로 입력해 주세요. 비워 두면 자동으로 배정됩니다.'); return; }
     $('n-go').disabled = true;
     showBusy('업체를 등록하는 중…');
     api({ action: 'admin_add_company', pin: adminPin, company: company, code: code, initialAmount: initial, threshold: threshold }).then(function (res) {
       hideBusy(); $('n-go').disabled = false;
       if (!res || res.ok !== true) { setMsg($('n-msg'), 'bad', (res && res.message) || '등록하지 못했습니다.'); return; }
-      setMsg($('n-msg'), 'ok', company + ' 등록 완료 · 코드 ' + code + (res.charged ? ' · 초기 충전 ' + won(res.initialAmount) : ''));
+      var assigned = res.code || code;
+      var head = company + ' 등록 완료 · ' + (res.autoCode ? '배정 코드 ' : '코드 ') + assigned;
+      setMsg($('n-msg'), 'ok', head + (res.charged ? ' · 초기 충전 ' + won(res.initialAmount) : ''));
       $('n-company').value = ''; $('n-code').value = ''; $('n-initial').value = '';
       $('n-threshold').value = comma(50000);
       reloadList();
